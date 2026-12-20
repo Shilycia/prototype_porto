@@ -47,15 +47,15 @@ import {
 
 <style scoped>
 .custom-tab-bar {
-  --background: #0d0819;
-  --border-color: rgba(168, 85, 247, 0.18);
-  border-top: 1px solid rgba(168, 85, 247, 0.18);
-  height: 58px;
+  --background: rgba(11, 10, 18, 0.96);
+  --border-color: rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  height: 60px;
 }
 
 ion-tab-button {
-  --color: #64748b;
-  --color-selected: #c084fc;
+  --color: #71717a;
+  --color-selected: #f4f4f6;
 }
 
 ion-tab-button ion-icon {

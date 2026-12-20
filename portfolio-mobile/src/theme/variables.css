@@ -1,96 +1,95 @@
-/* Dark Modern Arts Theme for Diyul Portfolio Admin Mobile App */
+/* Organic Dark Editorial Theme for Nara Portfolio Admin Mobile App */
 
 :root {
-  --ion-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ion-font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Primary: Cosmic Purple / Violet */
-  --ion-color-primary: #a855f7;
-  --ion-color-primary-rgb: 168, 85, 247;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #9333ea;
-  --ion-color-primary-tint: #c084fc;
+  /* Primary: Soft Pearl-Lavender */
+  --ion-color-primary: #c4b5fd;
+  --ion-color-primary-rgb: 196, 181, 253;
+  --ion-color-primary-contrast: #09090b;
+  --ion-color-primary-contrast-rgb: 9, 9, 11;
+  --ion-color-primary-shade: #a78bfa;
+  --ion-color-primary-tint: #ddd6fe;
 
-  /* Secondary: Electric Fuchsia */
-  --ion-color-secondary: #d946ef;
-  --ion-color-secondary-rgb: 217, 70, 239;
-  --ion-color-secondary-contrast: #ffffff;
-  --ion-color-secondary-contrast-rgb: 255, 255, 255;
-  --ion-color-secondary-shade: #c026d3;
-  --ion-color-secondary-tint: #e879f9;
+  /* Secondary: Muted Violet */
+  --ion-color-secondary: #a78bfa;
+  --ion-color-secondary-rgb: 167, 139, 250;
+  --ion-color-secondary-contrast: #09090b;
+  --ion-color-secondary-contrast-rgb: 9, 9, 11;
+  --ion-color-secondary-shade: #8b5cf6;
+  --ion-color-secondary-tint: #c4b5fd;
 
-  /* Tertiary: Cyber Cyan */
-  --ion-color-tertiary: #38bdf8;
-  --ion-color-tertiary-rgb: 56, 189, 248;
-  --ion-color-tertiary-contrast: #000000;
-  --ion-color-tertiary-contrast-rgb: 0, 0, 0;
-  --ion-color-tertiary-shade: #0284c7;
-  --ion-color-tertiary-tint: #7dd3fc;
+  /* Tertiary: Soft Slate Sky */
+  --ion-color-tertiary: #bae6fd;
+  --ion-color-tertiary-rgb: 186, 230, 253;
+  --ion-color-tertiary-contrast: #09090b;
+  --ion-color-tertiary-contrast-rgb: 9, 9, 11;
+  --ion-color-tertiary-shade: #7dd3fc;
+  --ion-color-tertiary-tint: #e0f2fe;
 
   /* Success: Emerald */
-  --ion-color-success: #22c55e;
-  --ion-color-success-rgb: 34, 197, 94;
-  --ion-color-success-contrast: #000000;
+  --ion-color-success: #34d399;
+  --ion-color-success-rgb: 52, 211, 153;
+  --ion-color-success-contrast: #09090b;
 
   /* Warning: Amber */
-  --ion-color-warning: #f59e0b;
-  --ion-color-warning-rgb: 245, 158, 11;
-  --ion-color-warning-contrast: #000000;
+  --ion-color-warning: #fbbf24;
+  --ion-color-warning-rgb: 251, 191, 36;
+  --ion-color-warning-contrast: #09090b;
 
   /* Danger: Rose */
-  --ion-color-danger: #f43f5e;
-  --ion-color-danger-rgb: 244, 63, 94;
-  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger: #fb7185;
+  --ion-color-danger-rgb: 251, 113, 133;
+  --ion-color-danger-contrast: #09090b;
 
-  /* Dark Theme Base */
-  --ion-background-color: #07050d;
-  --ion-background-color-rgb: 7, 5, 13;
-  --ion-text-color: #f1f5f9;
-  --ion-text-color-rgb: 241, 245, 249;
+  /* Matte Obsidian Base */
+  --ion-background-color: #07070b;
+  --ion-background-color-rgb: 7, 7, 11;
+  --ion-text-color: #f4f4f6;
+  --ion-text-color-rgb: 244, 244, 246;
 
   /* Toolbars & Tab Bar */
-  --ion-toolbar-background: #0d0819;
-  --ion-toolbar-color: #f8fafc;
-  --ion-toolbar-border-color: rgba(168, 85, 247, 0.2);
-  --ion-tab-bar-background: #0d0819;
-  --ion-tab-bar-color: #94a3b8;
-  --ion-tab-bar-color-selected: #c084fc;
-  --ion-tab-bar-border-color: rgba(168, 85, 247, 0.15);
+  --ion-toolbar-background: rgba(11, 10, 18, 0.9);
+  --ion-toolbar-color: #f4f4f6;
+  --ion-toolbar-border-color: rgba(255, 255, 255, 0.08);
+  --ion-tab-bar-background: rgba(11, 10, 18, 0.95);
+  --ion-tab-bar-color: #71717a;
+  --ion-tab-bar-color-selected: #f4f4f6;
+  --ion-tab-bar-border-color: rgba(255, 255, 255, 0.08);
 
   /* Card & Item Backgrounds */
-  --ion-card-background: #120d24;
-  --ion-item-background: #120d24;
-  --ion-item-color: #f1f5f9;
+  --ion-card-background: rgba(20, 19, 28, 0.76);
+  --ion-item-background: rgba(20, 19, 28, 0.76);
+  --ion-item-color: #f4f4f6;
 }
 
-/* Custom UI Components */
+/* Soft Matte Glass Surface */
 .glass-panel {
-  background: rgba(18, 13, 36, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(168, 85, 247, 0.18);
-  border-radius: 16px;
+  background: rgba(20, 19, 28, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
 }
 
 .glow-purple {
-  box-shadow: 0 0 25px rgba(147, 51, 234, 0.25);
+  box-shadow: 0 10px 28px -8px rgba(167, 139, 250, 0.2);
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #c084fc 0%, #e879f9 50%, #38bdf8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ddd6fe;
 }
 
 .badge-tag {
   display: inline-block;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 3px 8px;
-  border-radius: 8px;
-  background: rgba(147, 51, 234, 0.2);
-  color: #d8b4fe;
-  border: 1px solid rgba(168, 85, 247, 0.35);
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  background: rgba(196, 181, 253, 0.12);
+  color: #ddd6fe;
+  border: 1px solid rgba(196, 181, 253, 0.24);
 }

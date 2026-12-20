@@ -10,7 +10,7 @@ const getFallbackApiUrl = (): string => {
   return 'http://localhost:3001';
 };
 
-const DEFAULT_API_URL = getFallbackApiUrl();
+export const DEFAULT_API_URL = getFallbackApiUrl();
 
 export function getApiBaseUrl(): string {
   if (typeof window !== 'undefined') {
@@ -104,6 +104,7 @@ async function request<T>(
     const response = await fetch(url, {
       ...options,
       headers,
+      signal: options.signal ?? AbortSignal.timeout(12_000),
     });
 
     if (!response.ok) {
@@ -123,6 +124,9 @@ async function request<T>(
 
     return await response.json();
   } catch (error: any) {
+    if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+      throw new Error(`Koneksi ke server API (${cleanBase}) timeout. Periksa URL server atau jaringan.`);
+    }
     console.error(`API Error on [${options.method || 'GET'} ${url}]:`, error);
     throw error;
   }
@@ -206,10 +210,30 @@ export const authService = {
   },
 };
 
+export const healthService = {
+  async check(customUrl?: string): Promise<{ status: string; uptime?: number }> {
+    const targetBase = (customUrl || getApiBaseUrl()).trim().replace(/\/+$/, '');
+    const res = await fetch(`${targetBase}/health`, {
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!res.ok) {
+      throw new Error(`Server merespons status ${res.status}`);
+    }
+    return await res.json();
+  },
+};
+
 export const profileService = {
   async get(): Promise<AdminProfile | null> {
     const data = await request<AdminProfile[]>('/profile');
     return data && data.length > 0 ? data[0] : null;
+  },
+
+  async create(data: Partial<AdminProfile>): Promise<AdminProfile> {
+    return await request<AdminProfile>('/profile', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   },
 
   async update(id: number, data: Partial<AdminProfile>): Promise<AdminProfile> {
@@ -308,6 +332,13 @@ export const contactService = {
     return data && data.length > 0 ? data[0] : null;
   },
 
+  async create(data: Partial<ContactInfo>): Promise<ContactInfo> {
+    return await request<ContactInfo>('/contact', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  },
+
   async update(id: number, data: Partial<ContactInfo>): Promise<ContactInfo> {
     return await request<ContactInfo>(`/contact/${id}`, {
       method: 'PATCH',
@@ -327,7 +358,7 @@ export interface UploadResponse {
 
 export const uploadService = {
   async uploadFile(file: File): Promise<UploadResponse> {
-    const baseUrl = getApiBaseUrl();
+    const baseUrl = getApiBaseUrl().trim().replace(/\/+$/, '');
     const token = getAuthToken();
     const formData = new FormData();
     formData.append('file', file);
@@ -341,9 +372,13 @@ export const uploadService = {
       method: 'POST',
       headers,
       body: formData,
+      signal: AbortSignal.timeout(45_000),
     });
 
     if (!res.ok) {
+      if (res.status === 401) {
+        removeAuthToken();
+      }
       const err = await res.json().catch(() => ({}));
       throw new Error(err.message || 'Gagal mengunggah file.');
     }

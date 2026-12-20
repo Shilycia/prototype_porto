@@ -11,7 +11,7 @@ interface ParallaxCardProps {
 export default function ParallaxCard({
   children,
   className = '',
-  maxTilt = 8,
+  maxTilt = 4,
 }: ParallaxCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
@@ -36,13 +36,13 @@ export default function ParallaxCard({
 
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     rafRef.current = requestAnimationFrame(() => {
-      card.style.transform = `perspective(1000px) rotateX(${rotateX.toFixed(
+      card.style.transform = `perspective(1200px) rotateX(${rotateX.toFixed(
         2
-      )}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.02, 1.02, 1.02)`;
+      )}deg) rotateY(${rotateY.toFixed(2)}deg) scale3d(1.01, 1.01, 1.01)`;
 
       if (glare) {
-        glare.style.opacity = '0.18';
-        glare.style.background = `radial-gradient(circle 240px at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.4) 0%, rgba(192, 132, 252, 0.2) 40%, transparent 80%)`;
+        glare.style.opacity = '0.09';
+        glare.style.background = `radial-gradient(circle 280px at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.35) 0%, rgba(196, 181, 253, 0.12) 45%, transparent 80%)`;
       }
     });
   };
@@ -64,7 +64,7 @@ export default function ParallaxCard({
       ref={cardRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className={`relative overflow-hidden transition-transform duration-300 ease-out will-change-transform ${className}`}
+      className={`relative overflow-hidden transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${className}`}
       style={{
         transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
         transformStyle: 'preserve-3d',

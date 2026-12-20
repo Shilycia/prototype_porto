@@ -44,24 +44,33 @@ export default function Typewriter({
   useEffect(() => {
     if (!started) return;
 
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayed(text);
+      setDone(true);
+      return;
+    }
+
     let i = 0;
+    let intervalId: ReturnType<typeof setInterval> | null = null;
     setDisplayed('');
     setDone(false);
 
     const timeout = setTimeout(() => {
-      const interval = setInterval(() => {
+      intervalId = setInterval(() => {
         i++;
         setDisplayed(text.slice(0, i));
         if (i >= text.length) {
-          clearInterval(interval);
+          if (intervalId) clearInterval(intervalId);
+          intervalId = null;
           setDone(true);
         }
       }, speed);
-
-      return () => clearInterval(interval);
     }, startDelay);
 
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(timeout);
+      if (intervalId) clearInterval(intervalId);
+    };
   }, [started, text, speed, startDelay]);
 
   return (

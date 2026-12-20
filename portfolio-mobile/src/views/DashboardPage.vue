@@ -4,11 +4,11 @@
       <ion-toolbar class="custom-toolbar">
         <div class="header-brand-wrap">
           <div class="header-logo-badge">
-            <span class="header-logo-text">&gt;_</span>
+            <span class="header-logo-text">N</span>
           </div>
           <div class="header-text-wrap">
-            <h1 class="header-title">shilycia's DEV</h1>
-            <span class="header-badge">PORTFOLIO CMS</span>
+            <h1 class="header-title">Nara Studio</h1>
+            <span class="header-badge">Portfolio CMS</span>
           </div>
         </div>
         <ion-buttons slot="end">
@@ -40,8 +40,8 @@
               <span class="pulse-dot" />
               <span class="status-text">ADMIN ONLINE</span>
             </div>
-            <h2 class="profile-name">{{ profile?.nama || 'Diyul Maulana' }}</h2>
-            <p class="profile-bio line-clamp-1">{{ profile?.deskripsi_diri || 'Creative Director & Multimedia Artist' }}</p>
+            <h2 class="profile-name">{{ profile?.nama || 'Nara' }}</h2>
+            <p class="profile-bio line-clamp-1">{{ profile?.deskripsi_diri || 'Visual Artist & Multimedia Creative' }}</p>
           </div>
         </div>
       </div>
@@ -438,17 +438,18 @@ onMounted(() => {
 }
 
 .action-btn {
-  --background: linear-gradient(135deg, #9333ea, #d946ef);
-  --border-radius: 12px;
+  --background: #f4f4f6;
+  --color: #09090b;
+  --border-radius: 9999px;
   font-size: 13px;
   font-weight: 700;
   height: 44px;
 }
 
 .action-btn-outline {
-  --border-color: rgba(168, 85, 247, 0.4);
-  --border-radius: 12px;
-  --color: #e2e8f0;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-radius: 9999px;
+  --color: #e4e4e7;
   font-size: 13px;
   font-weight: 600;
   height: 44px;

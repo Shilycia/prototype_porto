@@ -10,9 +10,9 @@
           <div class="logo-circle">
             <ion-icon :icon="shieldCheckmarkOutline" class="logo-icon" />
           </div>
-          <h1 class="brand-title text-gradient">shilycia's DEV</h1>
-          <p class="brand-subtitle">Portfolio Management Studio</p>
-          <span class="badge-tag">SECURE ACCESS // ADMIN CMS</span>
+          <h1 class="brand-title">Nara Studio</h1>
+          <p class="brand-subtitle">Portfolio Management CMS</p>
+          <span class="badge-tag">Admin Access</span>
         </div>
 
         <!-- Login Form Card -->
@@ -56,10 +56,24 @@
           </form>
         </div>
 
-        <!-- Security Footer Badge -->
-        <div class="security-badge">
-          <span class="security-dot" />
-          <span>TERENKRIPSI &bull; HELIPOD SECURE NETWORK</span>
+        <!-- Server Endpoint Quick Config -->
+        <div class="server-config-wrap">
+          <button type="button" class="server-toggle-btn" @click="showServerConfig = !showServerConfig">
+            <span class="security-dot" />
+            <span>API: {{ apiUrlInput }}</span>
+          </button>
+
+          <div v-if="showServerConfig" class="glass-panel server-box">
+            <ion-item class="custom-input-item" lines="none">
+              <ion-input v-model="apiUrlInput" type="url" placeholder="http://43.173.33.116:3001" />
+            </ion-item>
+            <div class="server-actions">
+              <ion-button size="small" fill="outline" class="upload-btn" @click="apiUrlInput = 'http://43.173.33.116:3001'">Cloud</ion-button>
+              <ion-button size="small" fill="outline" class="upload-btn" @click="apiUrlInput = 'http://10.0.2.2:3001'">Emulator</ion-button>
+              <ion-button size="small" fill="outline" class="upload-btn" @click="apiUrlInput = 'http://localhost:3001'">Local</ion-button>
+              <ion-button size="small" class="save-api-mini" @click="testAndSaveApi">Tes &amp; Simpan</ion-button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -94,13 +108,15 @@ import {
   lockClosedOutline,
   logInOutline,
 } from 'ionicons/icons';
-import { authService } from '@/services/api';
+import { authService, getApiBaseUrl, setApiBaseUrl, healthService } from '@/services/api';
 
 const router = useRouter();
 
 const username = ref('');
 const password = ref('');
 const loading = ref(false);
+const showServerConfig = ref(false);
+const apiUrlInput = ref(getApiBaseUrl());
 
 const showToast = ref(false);
 const toastMessage = ref('');
@@ -112,6 +128,20 @@ onMounted(() => {
     router.replace('/tabs/dashboard');
   }
 });
+
+const testAndSaveApi = async () => {
+  try {
+    setApiBaseUrl(apiUrlInput.value);
+    await healthService.check(apiUrlInput.value);
+    toastColor.value = 'success';
+    toastMessage.value = `Server API terhubung (${getApiBaseUrl()})`;
+    showToast.value = true;
+  } catch (err: any) {
+    toastColor.value = 'danger';
+    toastMessage.value = err.message || 'Server API tidak dapat dijangkau.';
+    showToast.value = true;
+  }
+};
 
 const handleLogin = async () => {
   if (!username.value || !password.value) return;
@@ -168,31 +198,28 @@ const handleLogin = async () => {
 }
 
 .logo-circle {
-  width: 76px;
-  height: 76px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(147, 51, 234, 0.35), rgba(6, 182, 212, 0.25));
-  border: 1px solid rgba(168, 85, 247, 0.45);
+  width: 68px;
+  height: 68px;
+  border-radius: 9999px;
+  background: rgba(196, 181, 253, 0.12);
+  border: 1px solid rgba(196, 181, 253, 0.28);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 18px;
-  box-shadow: 0 0 35px rgba(147, 51, 234, 0.4);
+  margin-bottom: 16px;
 }
 
 .logo-icon {
-  font-size: 40px;
-  color: #c084fc;
+  font-size: 32px;
+  color: #ddd6fe;
 }
 
 .brand-title {
   font-size: 28px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -0.02em;
   margin: 0 0 4px 0;
-  background: linear-gradient(135deg, #ffffff 40%, #e9d5ff 70%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #f4f4f6;
 }
 
 .brand-subtitle {
@@ -253,13 +280,60 @@ const handleLogin = async () => {
 }
 
 .login-btn {
-  --background: linear-gradient(135deg, #9333ea, #c026d3);
-  --border-radius: 14px;
-  --box-shadow: 0 0 25px rgba(147, 51, 234, 0.45);
+  --background: #f4f4f6;
+  --color: #09090b;
+  --border-radius: 9999px;
   font-weight: 700;
   margin-top: 22px;
   height: 50px;
   font-size: 15px;
+}
+
+.server-config-wrap {
+  width: 100%;
+  max-width: 380px;
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.server-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  font-size: 11px;
+  color: #a1a1aa;
+  cursor: pointer;
+}
+
+.server-box {
+  width: 100%;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.server-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.save-api-mini {
+  --background: #f4f4f6;
+  --color: #09090b;
+  --border-radius: 9999px;
+  font-weight: 700;
+  font-size: 11px;
 }
 
 .security-badge {

@@ -1,24 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #000000;
-  --foreground: #f8fafc;
-  --accent: #9333ea;
+  --background: #07070b;
+  --foreground: #f4f4f6;
+  --surface-1: rgba(20, 19, 28, 0.56);
+  --surface-2: rgba(30, 28, 42, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-accent: rgba(196, 181, 253, 0.24);
+  --accent: #a78bfa;
+  --accent-bright: #ddd6fe;
+  --radius-card: 22px;
+  --radius-control: 9999px;
+  --radius-pill: 9999px;
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
-  --font-sans: var(--font-outfit), 'Outfit', sans-serif;
+  --font-sans: 'Outfit', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), 'Outfit', sans-serif;
+  font-family: var(--font-sans);
   margin: 0;
   padding: 0;
+  text-wrap: pretty;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+/* Consistent keyboard focus ring */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
 }
 
 /* Hide default OS cursor when custom cyber or Saba cursors are active */
@@ -28,6 +49,11 @@ body {
   body.saba-cursor-active,
   body.saba-cursor-active * {
     cursor: none !important;
+  }
+
+  /* Keep native pointer on video controls for precise scrubbing/volume/fullscreen */
+  body.custom-cursor-active video[controls] {
+    cursor: auto !important;
   }
 }
 
@@ -305,21 +331,22 @@ body {
 }
 
 /* ============================
-   GLASS CARD (High-Performance Backdrop)
+   GLASS CARD (Soft Organic Surface)
    ============================ */
 .glass-card {
-  background: rgba(14, 10, 28, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(168, 85, 247, 0.15);
-  box-shadow: 0 8px 28px 0 rgba(0, 0, 0, 0.35);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+  background: var(--surface-1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 10px 32px -8px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.45s var(--ease-fluid), background-color 0.45s var(--ease-fluid), box-shadow 0.45s var(--ease-fluid), transform 0.45s var(--ease-fluid);
 }
 
 .glass-card:hover {
-  border-color: rgba(192, 132, 252, 0.45);
-  box-shadow: 0 14px 40px -4px rgba(147, 51, 234, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  transform: translateY(-4px);
+  background: var(--surface-2);
+  border-color: var(--border-accent);
+  box-shadow: 0 18px 44px -12px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  transform: translateY(-2px);
 }
 
 /* ============================================================
@@ -332,68 +359,35 @@ body {
 }
 
 /* ============================
-   GRADIENT TEXT PURPLE (Animated)
+   SUBTLE EDITORIAL ACCENT TEXT (Low-Gradient)
    ============================ */
 
 .text-gradient-purple {
-  background: linear-gradient(
-    270deg,
-    #a855f7,
-    #e879f9,
-    #818cf8,
-    #c084fc,
-    #f0abfc,
-    #a855f7
-  );
-  background-size: 300% 300%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: gradient-flow 6s ease-in-out infinite;
+  color: #f4f4f6;
 }
 
-/* Shimmer variant for smaller inline text */
+/* Soft pearl-lavender accent without harsh neon rainbow */
 .text-shimmer {
-  background: linear-gradient(
-    90deg,
-    #9333ea 0%,
-    #e879f9 25%,
-    #ffffff 50%,
-    #e879f9 75%,
-    #9333ea 100%
-  );
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer-slide 4s linear infinite;
+  color: #d8b4fe;
+  font-weight: 800;
 }
 
 /* ============================
-   GLOW BUTTON
+   FLUID TACTILE BUTTON
    ============================ */
 .btn-glow {
   position: relative;
   overflow: hidden;
-  transition: all 0.3s ease;
-}
-
-.btn-glow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, rgba(217, 70, 239, 0.4), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.btn-glow:hover::before {
-  opacity: 1;
+  transition: transform 0.4s var(--ease-fluid), background-color 0.35s var(--ease-fluid), box-shadow 0.4s var(--ease-fluid);
 }
 
 .btn-glow:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 0 30px rgba(147, 51, 234, 0.5), 0 0 60px rgba(147, 51, 234, 0.2);
+  transform: translateY(-1px) scale(1.015);
+  box-shadow: 0 10px 28px -6px rgba(167, 139, 250, 0.28);
+}
+
+.btn-glow:active {
+  transform: translateY(0) scale(0.985);
 }
 
 /* ============================

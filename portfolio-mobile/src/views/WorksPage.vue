@@ -72,7 +72,7 @@
               :src="resolveMediaUrl(work.media_urls[0])"
               :alt="work.nama_karya"
               class="card-img"
-              @error="(e: any) => e.target.src = 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=600'"
+              @error="(e: any) => e.target.style.display = 'none'"
             />
             <div v-else class="card-no-media">
               <ion-icon :icon="imageOutline" />
@@ -209,6 +209,18 @@
                   v-model="form.log_proses"
                   :rows="2"
                   placeholder="Teknik kamera, software, pencahayaan, atau gear yang digunakan..."
+                />
+              </ion-item>
+            </div>
+
+            <!-- Dokumen / Link Lampiran -->
+            <div class="form-group">
+              <label class="form-label">Tautan Dokumen / Referensi (Opsional)</label>
+              <ion-item class="modal-input-item" lines="none">
+                <ion-input
+                  v-model="form.dokumen_url"
+                  type="url"
+                  placeholder="https://drive.google.com/... atau tautan brief/PDF"
                 />
               </ion-item>
             </div>
@@ -391,6 +403,7 @@ const form = ref({
   deskripsi: '',
   tanggal_pembuatan: new Date().toISOString().split('T')[0],
   log_proses: '',
+  dokumen_url: '',
   media_urls: [''],
 });
 
@@ -444,6 +457,7 @@ const openAddModal = () => {
     deskripsi: '',
     tanggal_pembuatan: new Date().toISOString().split('T')[0],
     log_proses: '',
+    dokumen_url: '',
     media_urls: [''],
   };
   isModalOpen.value = true;
@@ -460,6 +474,7 @@ const openEditModal = (work: WorkItem) => {
       ? new Date(work.tanggal_pembuatan).toISOString().split('T')[0]
       : '',
     log_proses: work.log_proses || '',
+    dokumen_url: work.dokumen_url || '',
     media_urls:
       work.media_urls && work.media_urls.length > 0
         ? [...work.media_urls]
@@ -530,6 +545,7 @@ const saveWork = async () => {
         ? new Date(form.value.tanggal_pembuatan).toISOString()
         : null,
       log_proses: form.value.log_proses.trim() || null,
+      dokumen_url: form.value.dokumen_url.trim() || null,
       media_urls: form.value.media_urls.filter((u) => u.trim() !== ''),
     };
 

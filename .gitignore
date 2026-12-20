@@ -25,6 +25,7 @@ portfolio-api/uploads/*
 
 # Logs & temp
 *.log
+*.zip
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*

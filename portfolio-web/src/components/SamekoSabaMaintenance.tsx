@@ -742,7 +742,7 @@ export default function SamekoSabaMaintenance({ onBypass }: SamekoSabaMaintenanc
           ========================================= */}
       <footer className="relative z-20 w-full max-w-6xl mx-auto px-6 py-6 border-t border-slate-800/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
         <div className="flex items-center gap-2">
-          <span>&copy; 2026 Diyul Creative Portfolio &bull; Managed by shilycia&apos;s DEV</span>
+          <span>&copy; 2026 Nara Creative Portfolio &bull; Managed by shilycia&apos;s DEV</span>
         </div>
         <div className="flex items-center gap-3 font-mono text-[11px]">
           <span className="inline-flex items-center gap-1.5">

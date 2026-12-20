@@ -1,42 +1,47 @@
 import Link from 'next/link';
 import ScrollReveal from '../../components/ScrollReveal';
 import CyberAperture from '../../components/CyberAperture';
+import ParallaxLayer from '../../components/ParallaxLayer';
 import SectionDivider from '../../components/SectionDivider';
 import Icon from '../../components/Icon';
 import Nebula from '../../components/Nebula';
 import { resolveMediaUrl } from '../../lib/media';
 import { getPublicCollection } from '../../lib/api';
 
-type Profile = { foto_profile?: string | null };
+export const revalidate = 60;
+
+type Profile = { foto_profile?: string | null; nama?: string | null; deskripsi_diri?: string | null };
 type Experience = { id: number; nama_pengalaman: string; deskripsi: string; tanggal_mulai: string; tanggal_selesai?: string | null };
+type Certificate = { id: number; nama_sertifikat: string; file_url: string; tanggal?: string | null; penerbit?: string | null };
 
 const SKILL_DOMAINS = [
   {
-    category: 'Visual & Photography',
+    category: 'Photography',
     icon: 'photo_camera',
-    skills: ['Commercial Lookbook', 'Editorial Fashion', 'Architecture & Spaces', 'Chiaroscuro Lighting', 'Location Scouting'],
+    skills: ['Photo Composition', 'Lighting', 'Photo Editing'],
   },
   {
-    category: 'Cinematography & Video',
+    category: 'Videography',
     icon: 'movie',
-    skills: ['Cinematic Storytelling', 'Advanced Color Grading', 'Commercial Ads', 'Music Videos', 'Post-Production'],
+    skills: ['Camera Operation', 'Shot Composition', 'Video Production'],
   },
   {
-    category: 'Art Direction & Concept',
-    icon: 'palette',
-    skills: ['Creative Strategy', 'Brand Visual Identity', 'Moodboard Direction', 'Visual Aesthetics', 'Set Styling'],
+    category: 'Editing',
+    icon: 'content_cut',
+    skills: ['Video Editing', 'Graphic Design', 'Color Grading'],
   },
   {
-    category: 'Hardware & Software',
+    category: 'Software',
     icon: 'terminal',
-    skills: ['DaVinci Resolve Studio', 'Adobe Premiere Pro', 'Lightroom Classic', 'Sony Cinema Line', 'Studio Strobe Lights'],
+    skills: ['Adobe Premiere Pro', 'Lightroom', 'Photoshop', 'Canva', 'CapCut'],
   },
 ];
 
 export default async function AboutPage() {
-  const [profiles, experiences] = await Promise.all([
+  const [profiles, experiences, certificates] = await Promise.all([
     getPublicCollection<Profile>('/profile'),
     getPublicCollection<Experience>('/experience'),
+    getPublicCollection<Certificate>('/certificates'),
   ]);
   const profile = profiles.length > 0 ? profiles[0] : null;
   const resolvedPhoto = resolveMediaUrl(profile?.foto_profile);
@@ -47,16 +52,14 @@ export default async function AboutPage() {
   return (
     <div className="min-h-screen bg-black text-white" style={{ fontFamily: 'var(--font-outfit), Outfit, sans-serif' }}>
 
-      {/* ===================== SECTION 1: HERO PROFILE (THEMATIC LENS BACKGROUND) ===================== */}
-      <div className="relative py-24 sm:py-28 px-6 overflow-hidden bg-gradient-to-b from-purple-950/25 via-black to-black">
-        {/* Ambient Top Glow & Cosmic Nebulae */}
-        <Nebula variant="fuchsia" size="lg" position="top-right" direction="normal" intensity="normal" />
-        <Nebula variant="indigo" size="md" position="bottom-left" direction="reverse" intensity="subtle" />
-        <div className="absolute top-0 left-1/3 -translate-x-1/2 w-[650px] h-[350px] bg-purple-800/15 blur-[140px] rounded-full pointer-events-none" />
+      {/* ===================== SECTION 1: HERO PROFILE ===================== */}
+      <div className="relative py-24 sm:py-28 px-6 overflow-hidden bg-[#0a0910]">
+        <Nebula variant="fuchsia" size="lg" position="top-right" direction="normal" intensity="subtle" />
 
         <div className="max-w-7xl mx-auto relative z-10 flex flex-col md:flex-row items-center gap-12 lg:gap-20">
-          {/* Avatar & Cyber Aperture Spiral on the Left */}
-          <ScrollReveal delay={100} direction="zoom">
+          {/* Avatar & Morphing Cyber Orbit on the Left */}
+          <ParallaxLayer speed={-0.06} mouseDepth={12}>
+            <ScrollReveal delay={100} direction="zoom">
             <div className="flex-shrink-0 relative flex items-center justify-center w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96">
               {/* Thematic Spiral Hologram (Positioned directly behind portrait on the left) */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
@@ -70,7 +73,7 @@ export default async function AboutPage() {
               <div className="relative z-10 w-60 sm:w-72 md:w-80 flex items-center justify-center group">
                 <img
                   src={profilePhoto}
-                  alt={profile?.nama || 'Diyul Maulana'}
+                  alt={profile?.nama || 'Nadya Khiara Purnomo'}
                   decoding="async"
                   className="w-full h-auto max-h-[350px] sm:max-h-[400px] object-contain select-none pointer-events-none drop-shadow-[0_15px_40px_rgba(168,85,247,0.4)] group-hover:scale-105 transition-transform duration-500"
                   style={{
@@ -95,45 +98,54 @@ export default async function AboutPage() {
               </div>
             </div>
           </ScrollReveal>
+          </ParallaxLayer>
 
           {/* Bio & Intro */}
           <div className="flex-1 text-center md:text-left">
             <ScrollReveal delay={150} direction="up">
-              <p className="inline-flex items-center gap-2 text-purple-400 font-mono text-xs tracking-[0.2em] uppercase mb-4 border border-purple-900/40 bg-purple-950/30 px-3.5 py-1.5 rounded-full backdrop-blur-sm shadow-[0_0_15px_rgba(147,51,234,0.15)]">
-                <span className="text-purple-400 font-bold">{'{'}</span>
+              <p className="text-violet-300 font-medium text-xs tracking-[0.18em] uppercase mb-4">
                 Director Profile
-                <span className="text-purple-400 font-bold">{'}'}</span>
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={250} direction="up">
               <h1 className="text-4xl sm:text-6xl font-black tracking-tight mb-4 text-white">
-                {profile?.nama || 'Diyul Maulana'}
+                {profile?.nama || 'Nadya Khiara Purnomo'}
               </h1>
             </ScrollReveal>
 
             <ScrollReveal delay={350} direction="up">
               <p className="text-gray-300 text-lg leading-relaxed max-w-2xl mb-6">
-                {profile?.deskripsi_diri || 'Seorang creative professional yang berfokus pada storytelling visual melalui fotografi, video, dan desain grafis modern.'}
+                {profile?.deskripsi_diri || 'Saya memiliki hobi dalam fotografi, videografi dan menghabiskan cukup banyak waktu di depan layar untuk editing.'}
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={450} direction="up">
-              <div className="flex flex-wrap gap-4 justify-center md:justify-start items-center text-sm text-gray-400">
+              <div className="flex flex-wrap gap-4 justify-center md:justify-start items-center text-sm text-zinc-300">
                 <span className="flex items-center gap-1.5">
                   <Icon name="location_on" size={16} className="text-purple-400" />
                   Indonesia
                 </span>
-                <span className="w-1 h-1 rounded-full bg-gray-600" />
+                <span className="w-1 h-1 rounded-full bg-zinc-600" />
                 <span className="flex items-center gap-1.5">
                   <Icon name="verified" size={16} fill={true} className="text-purple-400" />
-                  3+ Years Industry Experience
+                  3+ Years Experience
                 </span>
-                <span className="w-1 h-1 rounded-full bg-gray-600" />
-                <span className="flex items-center gap-1.5 text-green-400">
-                  <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  Available for Projects
-                </span>
+              </div>
+              <div className="mt-8 flex flex-wrap gap-3 justify-center md:justify-start">
+                <Link
+                  href="/works"
+                  className="btn-glow inline-flex items-center gap-2 px-6 py-3 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-sm transition-colors"
+                >
+                  <span>Lihat Karya</span>
+                  <Icon name="arrow_forward" size={16} />
+                </Link>
+                <Link
+                  href="/contact"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-zinc-100 font-medium text-sm transition-colors"
+                >
+                  <span>Hubungi Saya</span>
+                </Link>
               </div>
             </ScrollReveal>
           </div>
@@ -154,9 +166,9 @@ export default async function AboutPage() {
           <div className="text-center md:text-left mb-16">
             <ScrollReveal delay={50} direction="up">
               <p className="text-purple-400 font-bold text-sm tracking-widest uppercase mb-3">Capabilities</p>
-              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">Creative Arsenal</h2>
+              <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">Areas of Expertise</h2>
               <p className="text-gray-400 text-base sm:text-lg mt-3 max-w-xl">
-                Keahlian teknis dan pendekatan artistik yang diterapkan dalam setiap produksi visual.
+                Keahlian yang saya kembangkan mencakup fotografi, videografi dan editing, mulai dari pengambilan gambar, pengembangan konsep visual, hingga proses pascaproduksi.
               </p>
             </ScrollReveal>
           </div>
@@ -191,12 +203,9 @@ export default async function AboutPage() {
       {/* Seamless Transition Divider */}
       <SectionDivider />
 
-      {/* ===================== SECTION 3: EXPERIENCE TIMELINE (THEMATIC NODES) ===================== */}
-      <div className="py-24 px-6 overflow-hidden bg-gradient-to-b from-black via-purple-950/15 to-black relative section-deferred">
-        {/* Cosmic Nebulae */}
+      {/* ===================== SECTION 3: EXPERIENCE TIMELINE ===================== */}
+      <div className="py-24 px-6 overflow-hidden bg-[#0a0910] relative section-deferred">
         <Nebula variant="purple" size="lg" position="bottom-left" direction="reverse" intensity="subtle" />
-        <Nebula variant="cosmic" size="md" position="top-right" direction="normal" intensity="normal" />
-        <div className="absolute right-0 top-1/3 w-[400px] h-[400px] bg-fuchsia-900/10 blur-[130px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto relative z-10">
           <ScrollReveal delay={50} direction="up">
@@ -242,6 +251,57 @@ export default async function AboutPage() {
               </div>
             </div>
           )}
+
+          {/* Certifications & Recognition synced from Mobile CMS */}
+          {certificates.length > 0 && (
+            <div className="mt-20 pt-16 border-t border-white/[0.08]">
+              <ScrollReveal delay={50} direction="up">
+                <p className="text-violet-300 font-semibold text-xs tracking-[0.18em] uppercase mb-3">Recognition</p>
+                <h3 className="text-2xl sm:text-4xl font-black tracking-tight mb-10 text-white">
+                  Certifications &amp; Awards
+                </h3>
+              </ScrollReveal>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {certificates.map((cert, i) => {
+                  const certUrl = resolveMediaUrl(cert.file_url);
+                  return (
+                    <ScrollReveal key={cert.id} delay={i * 70} direction="up">
+                      <a
+                        href={certUrl || '#'}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="glass-card rounded-[20px] p-6 flex flex-col justify-between h-full group"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between gap-3 mb-4">
+                            <div className="w-10 h-10 rounded-full bg-violet-500/15 border border-violet-300/25 flex items-center justify-center text-violet-200">
+                              <Icon name="workspace_premium" size={20} />
+                            </div>
+                            {cert.tanggal && (
+                              <span className="text-xs font-mono text-zinc-400">
+                                {new Date(cert.tanggal).getFullYear()}
+                              </span>
+                            )}
+                          </div>
+                          <h4 className="text-lg font-bold text-white group-hover:text-violet-200 transition-colors">
+                            {cert.nama_sertifikat}
+                          </h4>
+                          {cert.penerbit && (
+                            <p className="text-sm text-zinc-400 mt-1">{cert.penerbit}</p>
+                          )}
+                        </div>
+                        <span className="mt-4 pt-3 border-t border-white/[0.06] inline-flex items-center gap-1.5 text-xs font-semibold text-violet-300">
+                          <span>Lihat Sertifikat</span>
+                          <Icon name="north_east" size={14} />
+                        </span>
+                      </a>
+                    </ScrollReveal>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -249,32 +309,29 @@ export default async function AboutPage() {
       <SectionDivider />
 
       {/* ===================== SECTION 4: INVITATION CTA BANNER ===================== */}
-      <div className="py-24 px-6 bg-black text-center relative overflow-hidden section-deferred">
-        {/* Cosmic Nebulae framing CTA */}
-        <Nebula variant="cosmic" size="xl" position="center" direction="normal" intensity="vibrant" />
-        <Nebula variant="fuchsia" size="lg" position="center-right" direction="reverse" intensity="normal" />
-        <Nebula variant="cyan" size="md" position="bottom-left" direction="normal" intensity="subtle" />
+      <div className="py-24 px-6 bg-[#07070b] text-center relative overflow-hidden section-deferred">
+        <Nebula variant="cosmic" size="lg" position="center" direction="normal" intensity="subtle" />
 
         <div className="max-w-3xl mx-auto relative z-10">
           <ScrollReveal delay={100} direction="up">
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight mb-4 text-white">
-              Siap Mewujudkan <span className="text-shimmer">Visi Kreatif Anda?</span>
+              See what I&apos;ve been <span className="text-shimmer">creating</span>
             </h2>
           </ScrollReveal>
 
           <ScrollReveal delay={200} direction="up">
-            <p className="text-gray-400 text-base sm:text-lg mb-8 max-w-lg mx-auto leading-relaxed">
-              Diskusikan kebutuhan visual storytelling Anda bersama saya sekarang.
+            <p className="text-zinc-400 text-base sm:text-lg mb-8 max-w-lg mx-auto leading-relaxed">
+              Setiap karya punya cerita dan prosesnya sendiri.
             </p>
           </ScrollReveal>
 
           <ScrollReveal delay={300} direction="up">
             <Link
               href="/contact"
-              className="btn-glow inline-flex items-center gap-2.5 px-8 py-4 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold text-base shadow-[0_0_30px_rgba(147,51,234,0.4)] hover:shadow-[0_0_40px_rgba(168,85,247,0.6)] transition-all duration-300 group"
+              className="btn-glow inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-base transition-all duration-300 group"
             >
-              Hubungi Saya
-              <Icon name="arrow_forward" size={18} className="transform group-hover:translate-x-1.5 transition-transform duration-300" />
+              Get to Know Me
+              <Icon name="arrow_forward" size={18} className="transform group-hover:translate-x-1 transition-transform duration-300" />
             </Link>
           </ScrollReveal>
         </div>

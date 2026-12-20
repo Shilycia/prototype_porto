@@ -17,38 +17,92 @@ export default function MouseEffect() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const flashlightRef = useRef<HTMLDivElement>(null);
   const lensRingsRef = useRef<HTMLDivElement>(null);
+  const isVisibleRef = useRef(false);
+  const isHoveredRef = useRef(false);
 
   useEffect(() => {
-    // Only activate on devices with a fine pointer (mouse/trackpad)
+    // Only activate on devices with a fine pointer (mouse/trackpad) and when motion is not reduced
     if (!window.matchMedia('(pointer: fine)').matches) return;
     setMounted(true);
     document.body.classList.add('custom-cursor-active');
 
-    let animId: number;
+    let animId: number | null = null;
+
+    const render = () => {
+      animId = null;
+      if (!isVisibleRef.current || document.hidden) return;
+
+      const dxBeam = mousePos.current.x - flashlightPos.current.x;
+      const dyBeam = mousePos.current.y - flashlightPos.current.y;
+      flashlightPos.current.x += dxBeam * 0.14;
+      flashlightPos.current.y += dyBeam * 0.14;
+
+      if (flashlightRef.current) {
+        flashlightRef.current.style.transform = `translate3d(${flashlightPos.current.x.toFixed(1)}px, ${flashlightPos.current.y.toFixed(1)}px, 0)`;
+      }
+
+      const dxRing = mousePos.current.x - lensRingPos.current.x;
+      const dyRing = mousePos.current.y - lensRingPos.current.y;
+      lensRingPos.current.x += dxRing * 0.18;
+      lensRingPos.current.y += dyRing * 0.18;
+
+      if (lensRingsRef.current) {
+        lensRingsRef.current.style.transform = `translate3d(${lensRingPos.current.x.toFixed(1)}px, ${lensRingPos.current.y.toFixed(1)}px, 0)`;
+      }
+
+      // Auto-stop rAF loop once inertia settles to save CPU/battery when mouse is idle
+      if (
+        Math.abs(dxBeam) > 0.25 ||
+        Math.abs(dyBeam) > 0.25 ||
+        Math.abs(dxRing) > 0.25 ||
+        Math.abs(dyRing) > 0.25
+      ) {
+        animId = requestAnimationFrame(render);
+      }
+    };
+
+    const scheduleRender = () => {
+      if (animId === null && isVisibleRef.current && !document.hidden) {
+        animId = requestAnimationFrame(render);
+      }
+    };
 
     const onMouseMove = (e: MouseEvent) => {
       mousePos.current = { x: e.clientX, y: e.clientY };
-      if (!isVisible) setIsVisible(true);
+      if (!isVisibleRef.current) {
+        isVisibleRef.current = true;
+        setIsVisible(true);
+      }
 
-      // Instant 0ms response for the main precision cursor
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
       }
 
-      // Detect hover over interactive elements
       const target = e.target as HTMLElement | null;
       if (target) {
-        const interactive = target.closest(
+        const nextHovered = !!target.closest(
           'a, button, input, textarea, select, [role="button"], .glass-card, .btn-glow, summary'
         );
-        setIsHovered(!!interactive);
+        if (nextHovered !== isHoveredRef.current) {
+          isHoveredRef.current = nextHovered;
+          setIsHovered(nextHovered);
+        }
       }
+
+      scheduleRender();
     };
 
     const onMouseDown = () => setIsClicking(true);
     const onMouseUp = () => setIsClicking(false);
-    const onMouseLeave = () => setIsVisible(false);
-    const onMouseEnter = () => setIsVisible(true);
+    const onMouseLeave = () => {
+      isVisibleRef.current = false;
+      setIsVisible(false);
+    };
+    const onMouseEnter = () => {
+      isVisibleRef.current = true;
+      setIsVisible(true);
+      scheduleRender();
+    };
 
     window.addEventListener('mousemove', onMouseMove, { passive: true });
     window.addEventListener('mousedown', onMouseDown, { passive: true });
@@ -56,33 +110,8 @@ export default function MouseEffect() {
     document.addEventListener('mouseleave', onMouseLeave);
     document.addEventListener('mouseenter', onMouseEnter);
 
-    // Natural flashlight inertia physics
-    const render = () => {
-      // Main flashlight beam follows with fluid momentum
-      const beamSpeed = 0.14;
-      flashlightPos.current.x += (mousePos.current.x - flashlightPos.current.x) * beamSpeed;
-      flashlightPos.current.y += (mousePos.current.y - flashlightPos.current.y) * beamSpeed;
-
-      if (flashlightRef.current) {
-        flashlightRef.current.style.transform = `translate3d(${flashlightPos.current.x}px, ${flashlightPos.current.y}px, 0)`;
-      }
-
-      // Lens rings follow with slightly different parallax for depth
-      const ringSpeed = 0.18;
-      lensRingPos.current.x += (mousePos.current.x - lensRingPos.current.x) * ringSpeed;
-      lensRingPos.current.y += (mousePos.current.y - lensRingPos.current.y) * ringSpeed;
-
-      if (lensRingsRef.current) {
-        lensRingsRef.current.style.transform = `translate3d(${lensRingPos.current.x}px, ${lensRingPos.current.y}px, 0)`;
-      }
-
-      animId = requestAnimationFrame(render);
-    };
-
-    animId = requestAnimationFrame(render);
-
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
       document.body.classList.remove('custom-cursor-active');
       window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('mousedown', onMouseDown);
@@ -90,7 +119,7 @@ export default function MouseEffect() {
       document.removeEventListener('mouseleave', onMouseLeave);
       document.removeEventListener('mouseenter', onMouseEnter);
     };
-  }, [isVisible]);
+  }, []);
 
   if (!mounted) return null;
 

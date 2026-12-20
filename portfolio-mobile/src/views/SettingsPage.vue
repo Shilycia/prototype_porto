@@ -184,7 +184,67 @@
         </form>
       </div>
 
-      <!-- ================= 3. SESI & LOGOUT ================= -->
+      <!-- ================= 3. KONEKSI SERVER API ================= -->
+      <div class="settings-card glass-panel" style="margin-top: 20px;">
+        <div class="card-header">
+          <div class="header-icon-box" style="background: rgba(196, 181, 253, 0.14); color: #ddd6fe;">
+            <ion-icon :icon="serverOutline" />
+          </div>
+          <div>
+            <h3 class="card-header-title">Koneksi Server API</h3>
+            <p class="card-header-sub">Atur endpoint backend dan uji status koneksi.</p>
+          </div>
+        </div>
+
+        <div class="form-body">
+          <div class="form-group">
+            <label class="form-label">Base URL API</label>
+            <ion-item class="custom-input-item" lines="none">
+              <ion-input
+                v-model="apiUrlInput"
+                type="url"
+                placeholder="http://43.173.33.116:3001"
+              />
+            </ion-item>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <ion-button size="small" fill="outline" class="upload-btn" @click="applyApiPreset('http://43.173.33.116:3001')">
+              Cloud Server
+            </ion-button>
+            <ion-button size="small" fill="outline" class="upload-btn" @click="applyApiPreset('http://10.0.2.2:3001')">
+              Android Emulator
+            </ion-button>
+            <ion-button size="small" fill="outline" class="upload-btn" @click="applyApiPreset('http://localhost:3001')">
+              Localhost
+            </ion-button>
+          </div>
+
+          <div style="display: flex; gap: 8px; margin-top: 4px;">
+            <ion-button
+              expand="block"
+              fill="outline"
+              style="flex: 1; --border-radius: 9999px; --color: #ddd6fe; --border-color: rgba(196, 181, 253, 0.3);"
+              :disabled="testingApi"
+              @click="testApiConnection"
+            >
+              <ion-spinner v-if="testingApi" name="crescent" slot="start" />
+              <ion-icon v-else :icon="pulseOutline" slot="start" />
+              <span>{{ testingApi ? 'Menguji...' : 'Tes Koneksi' }}</span>
+            </ion-button>
+            <ion-button
+              expand="block"
+              class="save-btn"
+              style="flex: 1; margin-top: 0;"
+              @click="saveApiEndpoint"
+            >
+              Simpan URL
+            </ion-button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 4. SESI & LOGOUT ================= -->
       <div class="settings-card glass-panel" style="margin-top: 20px; margin-bottom: 50px;">
         <div class="card-header">
           <div class="header-icon-box" style="background: rgba(244, 63, 94, 0.15); color: #f43f5e;">
@@ -262,12 +322,17 @@ import {
   logOutOutline,
   checkmarkOutline,
   cloudUploadOutline,
+  serverOutline,
+  pulseOutline,
 } from 'ionicons/icons';
 import {
   profileService,
   contactService,
   authService,
   uploadService,
+  healthService,
+  getApiBaseUrl,
+  setApiBaseUrl,
   resolveMediaUrl,
   AdminProfile,
   ContactInfo,
@@ -278,6 +343,8 @@ const router = useRouter();
 const loading = ref(false);
 const savingProfile = ref(false);
 const savingContact = ref(false);
+const testingApi = ref(false);
+const apiUrlInput = ref(getApiBaseUrl());
 
 const profileId = ref<number | null>(null);
 const profileForm = ref<Partial<AdminProfile>>({
@@ -378,15 +445,19 @@ const saveProfile = async () => {
 
   savingProfile.value = true;
   try {
+    const payload = {
+      nama: profileForm.value.nama.trim(),
+      deskripsi_diri: profileForm.value.deskripsi_diri?.trim() || '',
+      foto_profile: profileForm.value.foto_profile?.trim() || null,
+    } as any;
+
     if (profileId.value) {
-      await profileService.update(profileId.value, {
-        nama: profileForm.value.nama.trim(),
-        deskripsi_diri: profileForm.value.deskripsi_diri?.trim() || '',
-        foto_profile: profileForm.value.foto_profile?.trim() || null,
-      } as any);
+      await profileService.update(profileId.value, payload);
       toastMessage.value = 'Profil berhasil diperbarui!';
     } else {
-      toastMessage.value = 'ID profil tidak ditemukan di database.';
+      const created = await profileService.create(payload);
+      profileId.value = created.id || null;
+      toastMessage.value = 'Profil baru berhasil dibuat & disimpan!';
     }
     toastColor.value = 'success';
     showToast.value = true;
@@ -402,17 +473,21 @@ const saveProfile = async () => {
 const saveContact = async () => {
   savingContact.value = true;
   try {
+    const payload = {
+      email: contactForm.value.email?.trim() || null,
+      nomor_telepon: contactForm.value.nomor_telepon?.trim() || null,
+      instagram: contactForm.value.instagram?.trim() || null,
+      linkedin: contactForm.value.linkedin?.trim() || null,
+      basis_lokasi: contactForm.value.basis_lokasi?.trim() || null,
+    };
+
     if (contactId.value) {
-      await contactService.update(contactId.value, {
-        email: contactForm.value.email?.trim() || null,
-        nomor_telepon: contactForm.value.nomor_telepon?.trim() || null,
-        instagram: contactForm.value.instagram?.trim() || null,
-        linkedin: contactForm.value.linkedin?.trim() || null,
-        basis_lokasi: contactForm.value.basis_lokasi?.trim() || null,
-      });
+      await contactService.update(contactId.value, payload);
       toastMessage.value = 'Data kontak berhasil diperbarui!';
     } else {
-      toastMessage.value = 'ID kontak tidak ditemukan di database.';
+      const created = await contactService.create(payload);
+      contactId.value = created.id || null;
+      toastMessage.value = 'Data kontak baru berhasil disimpan!';
     }
     toastColor.value = 'success';
     showToast.value = true;
@@ -422,6 +497,35 @@ const saveContact = async () => {
     showToast.value = true;
   } finally {
     savingContact.value = false;
+  }
+};
+
+const applyApiPreset = (url: string) => {
+  apiUrlInput.value = url;
+};
+
+const saveApiEndpoint = () => {
+  if (!apiUrlInput.value.trim()) return;
+  setApiBaseUrl(apiUrlInput.value);
+  toastColor.value = 'success';
+  toastMessage.value = `Endpoint API disetel ke ${getApiBaseUrl()}`;
+  showToast.value = true;
+};
+
+const testApiConnection = async () => {
+  testingApi.value = true;
+  try {
+    const res = await healthService.check(apiUrlInput.value);
+    setApiBaseUrl(apiUrlInput.value);
+    toastColor.value = 'success';
+    toastMessage.value = `Terhubung ke API (${res.status || 'ok'})`;
+    showToast.value = true;
+  } catch (err: any) {
+    toastColor.value = 'danger';
+    toastMessage.value = err.message || 'Gagal terhubung ke server API.';
+    showToast.value = true;
+  } finally {
+    testingApi.value = false;
   }
 };
 
