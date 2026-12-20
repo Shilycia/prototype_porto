@@ -41,16 +41,22 @@ export class StorageService {
   private readonly logger = new Logger(StorageService.name);
   private driveClient: drive_v3.Drive | null = null;
   private folderId: string | null = null;
-  private readonly uploadDir = path.resolve(process.cwd(), 'uploads');
+  private readonly uploadDir = process.env.VERCEL
+    ? path.join('/tmp', 'uploads')
+    : path.resolve(process.cwd(), 'uploads');
 
   constructor() {
     this.initStorage();
   }
 
   private initStorage() {
-    // Ensure local fallback uploads directory exists
-    if (!fs.existsSync(this.uploadDir)) {
-      fs.mkdirSync(this.uploadDir, { recursive: true });
+    // Ensure local fallback uploads directory exists (safe on read-only serverless fs)
+    try {
+      if (!fs.existsSync(this.uploadDir)) {
+        fs.mkdirSync(this.uploadDir, { recursive: true });
+      }
+    } catch {
+      // Ignore read-only filesystem errors when using Google Drive storage
     }
 
     const serviceEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
